@@ -1,0 +1,58 @@
+# ---------------------------------------------------------------------------
+# Compilacion de .NET
+# ---------------------------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.dll
+*.exe
+*.pdb
+*.cache
+*.user
+*.suo
+project.lock.json
+artifacts/
+
+# ---------------------------------------------------------------------------
+# Visual Studio / Rider / VS Code
+# ---------------------------------------------------------------------------
+.vs/
+.vscode/
+.idea/
+*.sln.docstates
+*.userprefs
+
+# ---------------------------------------------------------------------------
+# Secretos y configuracion local
+# ---------------------------------------------------------------------------
+# No se versionan las configuraciones con credenciales reales. La clave JWT de
+# produccion debe entregarse por la variable de entorno Jwt__Key.
+appsettings.Production.json
+appsettings.Local.json
+secrets.json
+*.pfx
+.env
+
+# ---------------------------------------------------------------------------
+# Copias de seguridad y archivos temporales
+# ---------------------------------------------------------------------------
+*.bak
+*.tmp
+*.log
+~$*
+
+# ---------------------------------------------------------------------------
+# Dependencias de herramientas auxiliares
+# ---------------------------------------------------------------------------
+node_modules/
+package-lock.json
+
+# ---------------------------------------------------------------------------
+# Sistema operativo
+# ---------------------------------------------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store

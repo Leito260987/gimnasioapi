@@ -1,0 +1,27 @@
+# Normalizacion de fin de linea
+# Git decide automaticamente que archivos son texto.
+* text=auto
+
+# Los scripts de shell deben conservar finales LF: con CRLF fallan en Linux
+# y en macOS con el error "bad interpreter".
+*.sh text eol=lf
+
+# Archivos propios de Windows
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Codigo y configuracion
+*.cs     text diff=csharp
+*.csproj text
+*.slnx   text
+*.sln    text eol=crlf
+*.json   text
+*.sql    text
+*.md     text
+
+# Binarios: Git no debe tocarlos
+*.png binary
+*.jpg binary
+*.pdf binary
+*.bak binary

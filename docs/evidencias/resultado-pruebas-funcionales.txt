@@ -1,0 +1,174 @@
+
+============================================================
+ PRUEBAS FUNCIONALES - API GIMNASIO
+ Destino: http://localhost:5058
+ Fecha:   2026-12-02 08:23:15
+============================================================
+
+1) DISPONIBILIDAD Y CONEXION A LA BASE DE DATOS
+  [OK]   200 GET /api/health responde sin autenticacion                     (esperado 200)
+
+2) AUTENTICACION CON JWT
+  [OK]   200 Login de ADMIN con credenciales correctas                      (esperado 200)
+  [OK]   200 Login aceptando el correo en lugar del usuario                 (esperado 200)
+  [OK]   401 Login con contraseña incorrecta                               (esperado 401)
+  [OK]   401 Login con un usuario inexistente                               (esperado 401)
+  [OK]   400 Login sin contraseña (validacion de Data Annotations)         (esperado 400)
+  [OK]   200 Perfil del usuario autenticado                                 (esperado 200)
+
+3) PROTECCION DE RUTAS
+  [OK]   401 Ruta protegida sin token                                       (esperado 401)
+  [OK]   401 Ruta protegida con un token manipulado                         (esperado 401)
+  [OK]   200 Ruta protegida con token valido de ADMIN                       (esperado 200)
+
+4) REFRESCO Y ROTACION DE TOKENS
+  [OK]   200 Refresco con un refresh token vigente                          (esperado 200)
+  [OK]   401 Reutilizar el refresh token ya rotado se rechaza               (esperado 401)
+  [OK]   401 Tras detectar la reutilizacion, el token nuevo tambien queda revocado (esperado 401)
+  [OK]   401 Refresco con un token inexistente                              (esperado 401)
+
+5) CONTROL DE ACCESO POR ROL
+  [OK]   403 SOCIO no puede listar todos los socios                         (esperado 403)
+  [OK]   403 ENTRENADOR no puede listar todos los socios                    (esperado 403)
+  [OK]   403 ENTRENADOR no puede registrar entrenadores                     (esperado 403)
+  [OK]   403 SOCIO no puede crear planes de membresia                       (esperado 403)
+  [OK]   403 SOCIO no puede registrar asistencias                           (esperado 403)
+  [OK]   403 SOCIO no puede ver el historial global de asistencias          (esperado 403)
+  [OK]   200 ENTRENADOR si puede consultar el listado de entrenadores       (esperado 200)
+  [OK]   403 SOCIO no puede consultar el listado de entrenadores            (esperado 403)
+  [OK]   200 Cualquier autenticado consulta el catalogo de membresias       (esperado 200)
+  [OK]   200 Cualquier autenticado consulta el catalogo de ejercicios       (esperado 200)
+
+6) PROPIEDAD DE RECURSOS (un socio solo ve lo suyo)
+  [OK]   200 SOCIO consulta su propio perfil                                (esperado 200)
+  [OK]   200 SOCIO consulta su propia ficha por id                          (esperado 200)
+  [OK]   200 SOCIO consulta su propio historial de asistencias              (esperado 200)
+  [OK]   200 SOCIO consulta sus propias membresias                          (esperado 200)
+  [OK]   200 ENTRENADOR consulta los socios que tiene asignados             (esperado 200)
+  [OK]   200 ENTRENADOR consulta a un socio asignado                        (esperado 200)
+  [OK]   200 ADMIN consulta a cualquier socio                               (esperado 200)
+
+7) ALTA DE PLANES DE MEMBRESIA (solo ADMIN)
+  [OK]   201 ADMIN crea un plan de membresia                                (esperado 201)
+  [OK]   409 No se admite un plan con nombre duplicado                      (esperado 409)
+  [OK]   400 No se admite una duracion de 0 dias                            (esperado 400)
+  [OK]   400 No se admite un precio negativo                                (esperado 400)
+  [OK]   404 Consulta de un plan inexistente                                (esperado 404)
+
+8) ALTA DE SOCIOS (transaccion Users + UserRoles + Socios)
+  [OK]   201 ADMIN registra un socio con membresia inicial                  (esperado 201)
+  [OK]   409 No se admite un nombre de usuario duplicado                    (esperado 409)
+  [OK]   409 No se admite un correo duplicado                               (esperado 409)
+  [OK]   400 No se admite un correo con formato invalido                    (esperado 400)
+  [OK]   400 No se admite una contraseña debil                             (esperado 400)
+  [OK]   400 No se admite un genero fuera de M, F u O                       (esperado 400)
+  [OK]   422 No se admite una fecha de nacimiento futura                    (esperado 422)
+  [OK]   404 No se admite una membresia inicial inexistente                 (esperado 404)
+  [OK]   401 El socio rechazado no quedo a medio crear (rollback)           (esperado 401)
+  [OK]   200 El socio creado si puede iniciar sesion                        (esperado 200)
+  [OK]   403 El socio nuevo no puede ver la ficha de otro socio             (esperado 403)
+
+9) ALTA DE ENTRENADORES (solo ADMIN) Y ASIGNACIONES N:N
+  [OK]   201 ADMIN registra un entrenador                                   (esperado 201)
+  [OK]   204 ADMIN asigna el entrenador al socio nuevo                      (esperado 204)
+  [OK]   409 No se admite asignar dos veces el mismo entrenador             (esperado 409)
+  [OK]   404 No se admite asignar un entrenador inexistente                 (esperado 404)
+  [OK]   200 El entrenador nuevo consulta a su socio asignado               (esperado 200)
+  [OK]   403 El entrenador nuevo NO puede ver a un socio que no tiene asignado (esperado 403)
+  [OK]   201 ADMIN registra un segundo socio para las pruebas de asistencia (esperado 201)
+  [OK]   204 ADMIN asigna el segundo socio al entrenador nuevo              (esperado 204)
+
+10) CONTRATACION DE MEMBRESIAS (transaccion)
+  [OK]   201 ADMIN contrata un plan para el socio demo                      (esperado 201)
+  [OK]   404 No se admite contratar para un socio inexistente               (esperado 404)
+  [OK]   200 ADMIN pausa la membresia contratada                            (esperado 200)
+  [OK]   400 No se admite un estado fuera del CHECK de la tabla             (esperado 400)
+  [OK]   200 ADMIN reactiva la membresia                                    (esperado 200)
+  [OK]   409 No se admite repetir el estado actual                          (esperado 409)
+
+11) CONTROL DE ASISTENCIAS Y SUS REGLAS DE NEGOCIO
+  [OK]   201 ADMIN registra la entrada del socio nuevo                      (esperado 201)
+  [OK]   409 No se admite una segunda entrada el mismo dia                  (esperado 409)
+  [OK]   422 No se admite una entrada con fecha futura                      (esperado 422)
+  [OK]   404 No se admite registrar la entrada de un socio inexistente      (esperado 404)
+  [OK]   422 La salida no puede ser anterior a la entrada (CHECK de la tabla) (esperado 422)
+  [OK]   200 ADMIN registra la salida                                       (esperado 200)
+  [OK]   409 No se admite registrar la salida dos veces                     (esperado 409)
+  [OK]   201 ENTRENADOR registra la entrada de su socio asignado            (esperado 201)
+  [OK]   403 ENTRENADOR no puede registrar la entrada de un socio ajeno     (esperado 403)
+  [OK]   200 SOCIO consulta su historial tras la visita                     (esperado 200)
+  [OK]   403 SOCIO no puede consultar el historial de otro socio            (esperado 403)
+
+12) PROCEDIMIENTOS ALMACENADOS
+  [OK]   200 usp_MembresiasPorVencer via GET /api/membresias/por-vencer     (esperado 200)
+  [OK]   403 ENTRENADOR no puede consultar las membresias por vencer        (esperado 403)
+  [OK]   422 Se rechazan dias de anticipacion fuera de rango                (esperado 422)
+  [OK]   200 usp_ResumenAsistenciasPorSocio via GET /api/asistencias/mi-resumen (esperado 200)
+  [OK]   200 Resumen de un socio concreto para el ADMIN                     (esperado 200)
+  [OK]   422 El resumen rechaza un rango de fechas invertido                (esperado 422)
+  [OK]   422 El resumen de un socio inexistente devuelve 422 del procedimiento (esperado 422)
+
+13) PLANES DE ENTRENAMIENTO (transaccion cabecera + detalle)
+  [OK]   201 ADMIN crea un ejercicio                                        (esperado 201)
+  [OK]   409 No se admite un ejercicio con nombre duplicado                 (esperado 409)
+  [OK]   201 ENTRENADOR crea la rutina de su socio asignado                 (esperado 201)
+  [OK]   403 ENTRENADOR no puede crear una rutina para un socio ajeno       (esperado 403)
+  [OK]   422 No se admite una rutina con un ejercicio inexistente           (esperado 422)
+  [OK]   400 No se admite repetir el mismo ejercicio en la rutina           (esperado 400)
+  [OK]   400 No se admite repetir el orden dentro de la rutina              (esperado 400)
+  [OK]   400 No se admite una fecha de fin anterior a la de inicio          (esperado 400)
+  [OK]   200 ENTRENADOR agrega un ejercicio a la rutina                     (esperado 200)
+  [OK]   409 No se admite agregar dos veces el mismo ejercicio              (esperado 409)
+  [OK]   409 No se admite un orden ya ocupado en la rutina                  (esperado 409)
+  [OK]   200 ENTRENADOR quita un ejercicio de la rutina                     (esperado 200)
+  [OK]   200 El socio consulta su plan de entrenamiento                     (esperado 200)
+  [OK]   403 El socio no puede modificar su rutina                          (esperado 403)
+  [OK]   403 El socio no puede eliminar su rutina                           (esperado 403)
+  [OK]   403 El socio demo no puede ver la rutina de otro socio             (esperado 403)
+  [OK]   404 Consulta de una rutina inexistente                             (esperado 404)
+
+14) FILTRO DE SEGURIDAD PROPIO: CUENTA DESACTIVADA
+  [OK]   200 El token del socio nuevo funciona antes de la baja             (esperado 200)
+  [OK]   204 ADMIN da de baja al socio nuevo                                (esperado 204)
+  [OK]   401 El mismo token deja de servir tras la baja (filtro propio)     (esperado 401)
+  [OK]   401 El socio dado de baja ya no puede iniciar sesion               (esperado 401)
+  [OK]   409 No se admite dar de baja dos veces al mismo socio              (esperado 409)
+  [OK]   204 ADMIN reactiva al socio                                        (esperado 204)
+  [OK]   200 Tras la reactivacion vuelve a poder iniciar sesion             (esperado 200)
+
+15) CIERRE DE SESION Y CAMBIO DE CONTRASEÑA
+  [OK]   401 Cambio de contraseña con la actual incorrecta                 (esperado 401)
+  [OK]   400 Cambio de contraseña con confirmacion que no coincide         (esperado 400)
+  [OK]   204 Cambio de contraseña correcto                                 (esperado 204)
+  [OK]   401 El cambio de contraseña revoco los refresh tokens             (esperado 401)
+  [OK]   401 La contraseña anterior ya no sirve                            (esperado 401)
+  [OK]   200 La contraseña nueva si funciona                               (esperado 200)
+  [OK]   204 Cierre de sesion del dispositivo actual                        (esperado 204)
+  [OK]   401 El refresh token cerrado ya no se puede usar                   (esperado 401)
+
+16) PAGINACION Y FILTROS
+  [OK]   200 Listado de socios con paginacion                               (esperado 200)
+  [OK]   200 Listado de socios filtrando por texto                          (esperado 200)
+  [OK]   200 Listado de socios con membresia vigente                        (esperado 200)
+  [OK]   400 Se rechaza un numero de pagina invalido                        (esperado 400)
+  [OK]   400 Se rechaza un tamaño de pagina mayor al permitido             (esperado 400)
+  [OK]   200 Filtro de ejercicios por grupo muscular                        (esperado 200)
+  [OK]   200 Filtro de membresias por rango de precio                       (esperado 200)
+  [OK]   422 Se rechaza un rango de precios invertido                       (esperado 422)
+
+17) LIMPIEZA
+  [OK]   204 ADMIN desactiva el plan de prueba                              (esperado 204)
+  [OK]   204 ADMIN desactiva el ejercicio de prueba                         (esperado 204)
+  [OK]   204 ADMIN desactiva el entrenador de prueba                        (esperado 204)
+  [OK]   204 ADMIN desactiva el socio de prueba                             (esperado 204)
+  [OK]   204 ADMIN desactiva el segundo socio de prueba                     (esperado 204)
+
+============================================================
+ RESULTADO
+============================================================
+  Pruebas ejecutadas : 124
+  Correctas          : 124
+  Fallidas           : 0
+
+ TODAS LAS PRUEBAS PASARON
+

@@ -1,0 +1,95 @@
+﻿=== VERIFICACION DE INTEGRIDAD TRANSACCIONAL EN SQL SERVER ===
+Fecha: 2026-12-02 08:24:33
+Script: tests/verificacion-integridad.sql
+Todas las consultas deben devolver 0 filas, salvo la primera (solo admin).
+
+Changed database context to 'GimnasioDB'.
+== 1) Cuentas sin perfil de socio ni de entrenador ==
+   (solo debe aparecer admin; cualquier otra fila indicaria
+    que el alta se interrumpio sin revertirse)
+UserId|UserName|Email
+------|--------|-----
+1|admin|admin@gym.local
+
+(1 rows affected)
+ 
+== 2) Cuentas sin ningun rol asignado ==
+   (debe devolver 0 filas: el rol se inserta en la misma
+    transaccion que la cuenta)
+UserId|UserName
+------|--------
+
+(0 rows affected)
+ 
+== 3) Socios con mas de una membresia en estado ACTIVA ==
+   (debe devolver 0 filas: al contratar un plan nuevo, la API
+    vence el anterior dentro de la misma transaccion)
+SocioId|MembresiasActivas
+-------|-----------------
+
+(0 rows affected)
+ 
+== 4) Socios con mas de una rutina activa ==
+   (debe devolver 0 filas: al crear un plan nuevo se cierran
+    los anteriores en la misma transaccion)
+SocioId|RutinasActivas
+-------|--------------
+
+(0 rows affected)
+ 
+== 5) Asistencias con salida anterior a la entrada ==
+   (debe devolver 0 filas: lo impide el CHECK CK_Asistencias_Rango
+    y tambien la validacion del servicio)
+AsistenciaId|SocioId|FechaHoraEntrada|FechaHoraSalida
+------------|-------|----------------|---------------
+
+(0 rows affected)
+ 
+== 6) Mas de una asistencia por socio y dia ==
+   (debe devolver 0 filas: regla de negocio contra duplicados)
+SocioId|Dia|Visitas
+-------|---|-------
+
+(0 rows affected)
+ 
+== 7) ContraseÃ±as sin procesar ==
+   (debe devolver 0 filas: ninguna cuenta puede quedar con el
+    marcador **HASH** del script ni con la clave en texto plano)
+UserId|UserName
+------|--------
+
+(0 rows affected)
+ 
+== 8) Refresh tokens almacenados en claro ==
+   (debe devolver 0 filas: solo se guarda el SHA-256 en
+    hexadecimal, es decir 64 caracteres)
+RefreshTokenId|UserId|LargoHash
+--------------|------|---------
+
+(0 rows affected)
+ 
+== 9) Membresias contratadas con un estado fuera del CHECK ==
+   (debe devolver 0 filas)
+SocioMembresiaId|Estado
+----------------|------
+
+(0 rows affected)
+ 
+== 10) Resumen de filas por tabla ==
+Tabla|Filas
+-----|-----
+Asistencias|18
+Ejercicios|15
+Entrenadores|13
+Membresias|15
+RefreshTokens|113
+Roles|3
+RutinaEjercicios|27
+Rutinas|13
+SocioEntrenador|18
+SocioMembresia|30
+Socios|18
+UserRoles|32
+Users|32
+
+(13 rows affected)

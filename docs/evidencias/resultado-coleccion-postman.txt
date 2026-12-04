@@ -1,0 +1,481 @@
+=== EJECUCION DE LA COLECCION POSTMAN CON NEWMAN ===
+Fecha: 2026-12-02 08:23:38
+Comando: newman run postman/API-Gimnasio.postman_collection.json
+
+(node:17792) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+API Gimnasio - Zegel (Desarrollo de Servicios Web)
+
+□ 00 - Estado del servicio
+└ Health check
+  GET http://localhost:5058/api/health [200 OK, 232B, 23ms]
+  √  Codigo de estado 200
+  √  La base de datos responde
+
+□ 01 - Autenticacion
+└ Login ADMIN
+  POST http://localhost:5058/api/auth/login [200 OK, 854B, 56ms]
+  √  Devuelve un access token
+  √  El usuario tiene el rol ADMIN
+  √  Codigo de estado 200
+
+└ Login ENTRENADOR
+  POST http://localhost:5058/api/auth/login [200 OK, 931B, 51ms]
+  √  Devuelve un access token
+  √  El token incluye el claim entrenadorId
+  √  Codigo de estado 200
+
+└ Login SOCIO
+  POST http://localhost:5058/api/auth/login [200 OK, 884B, 62ms]
+  √  Devuelve un access token
+  √  El token incluye el claim socioId
+  √  Codigo de estado 200
+
+└ Login con el correo en lugar del usuario
+  POST http://localhost:5058/api/auth/login [200 OK, 884B, 72ms]
+  √  Codigo de estado 200
+
+└ Login con contraseña incorrecta (401)
+  POST http://localhost:5058/api/auth/login [401 Unauthorized, 349B, 52ms]
+  √  Codigo de estado 401
+  √  El mensaje no revela si el usuario existe
+
+└ Login con usuario inexistente (401)
+  POST http://localhost:5058/api/auth/login [401 Unauthorized, 350B, 4ms]
+  √  Codigo de estado 401
+
+└ Login sin contraseña (400)
+  POST http://localhost:5058/api/auth/login [400 Bad Request, 489B, 2ms]
+  √  Codigo de estado 400
+  √  Incluye el detalle por campo
+
+└ Perfil del usuario autenticado
+  GET http://localhost:5058/api/auth/perfil [200 OK, 339B, 4ms]
+  √  Codigo de estado 200
+
+└ Refrescar el token
+  POST http://localhost:5058/api/auth/refresh [200 OK, 854B, 36ms]
+  √  Codigo de estado 200
+
+└ Sin token (401)
+  GET http://localhost:5058/api/socios [401 Unauthorized, 403B, 3ms]
+  √  Codigo de estado 401
+
+└ Con token manipulado (401)
+  GET http://localhost:5058/api/socios [401 Unauthorized, 403B, 2ms]
+  √  Codigo de estado 401
+
+□ 02 - Socios
+└ Listar socios (ADMIN)
+  GET http://localhost:5058/api/socios?page=1&pageSize=10 [200 OK, 2.79kB, 5ms]
+  √  Codigo de estado 200
+  √  Devuelve una pagina de resultados
+
+└ Buscar socios por texto
+  GET http://localhost:5058/api/socios?buscar=socio [200 OK, 4.44kB, 5ms]
+  √  Codigo de estado 200
+
+└ Socios con membresia vigente
+  GET http://localhost:5058/api/socios?conMembresiaVigente=true [200 OK, 4.44kB, 6ms]
+  √  Codigo de estado 200
+
+└ Registrar socio con membresia inicial (ADMIN)
+  POST http://localhost:5058/api/socios [201 Created, 731B, 62ms]
+  √  Codigo de estado 201
+  √  Devuelve la ficha con su membresia
+
+└ Usuario duplicado (409)
+  POST http://localhost:5058/api/socios [409 Conflict, 370B, 4ms]
+  √  Codigo de estado 409
+
+└ Correo con formato invalido (400)
+  POST http://localhost:5058/api/socios [400 Bad Request, 447B, 3ms]
+  √  Codigo de estado 400
+
+└ Contraseña debil (400)
+  POST http://localhost:5058/api/socios [400 Bad Request, 530B, 3ms]
+  √  Codigo de estado 400
+
+└ Genero fuera de M/F/O (400)
+  POST http://localhost:5058/api/socios [400 Bad Request, 427B, 3ms]
+  √  Codigo de estado 400
+
+└ Fecha de nacimiento futura (422)
+  POST http://localhost:5058/api/socios [422 Unprocessable Entity, 377B, 3ms]
+  √  Codigo de estado 422
+
+└ Membresia inicial inexistente (404 y rollback)
+  POST http://localhost:5058/api/socios [404 Not Found, 365B, 4ms]
+  √  Codigo de estado 404
+
+└ Detalle de un socio
+  GET http://localhost:5058/api/socios/18 [200 OK, 679B, 4ms]
+  √  Codigo de estado 200
+
+└ Actualizar socio
+  PUT http://localhost:5058/api/socios/18 [200 OK, 681B, 19ms]
+  √  Codigo de estado 200
+
+└ Socio inexistente (404)
+  GET http://localhost:5058/api/socios/999999 [404 Not Found, 368B, 4ms]
+  √  Codigo de estado 404
+
+└ Mi perfil (SOCIO)
+  GET http://localhost:5058/api/socios/mi-perfil [200 OK, 2.01kB, 4ms]
+  √  Codigo de estado 200
+
+└ Socios asignados (ENTRENADOR)
+  GET http://localhost:5058/api/socios/asignados [200 OK, 488B, 5ms]
+  √  Codigo de estado 200
+
+└ Asignar entrenador al socio (ADMIN)
+  POST http://localhost:5058/api/socios/18/entrenadores/1 [204 No Content, 81B, 5ms]
+  √  Codigo de estado 204
+
+└ Asignacion duplicada (409)
+  POST http://localhost:5058/api/socios/18/entrenadores/1 [409 Conflict, 362B, 4ms]
+  √  Codigo de estado 409
+
+└ Quitar la asignacion (ADMIN)
+  DELETE http://localhost:5058/api/socios/18/entrenadores/1 [204 No Content, 81B, 10ms]
+  √  Codigo de estado 204
+
+└ Pagina invalida (400)
+  GET http://localhost:5058/api/socios?page=0 [400 Bad Request, 432B, 3ms]
+  √  Codigo de estado 400
+
+└ Tamaño de pagina excesivo (400)
+  GET http://localhost:5058/api/socios?pageSize=5000 [400 Bad Request, 447B, 2ms]
+  √  Codigo de estado 400
+
+□ 03 - Entrenadores
+└ Listar entrenadores
+  GET http://localhost:5058/api/entrenadores [200 OK, 3.04kB, 5ms]
+  √  Codigo de estado 200
+
+└ Registrar entrenador (solo ADMIN)
+  POST http://localhost:5058/api/entrenadores [201 Created, 459B, 65ms]
+  √  Codigo de estado 201
+
+└ Un ENTRENADOR no puede registrar entrenadores (403)
+  POST http://localhost:5058/api/entrenadores [403 Forbidden, 365B, 1ms]
+  √  Codigo de estado 403
+
+└ Un SOCIO no puede registrar entrenadores (403)
+  POST http://localhost:5058/api/entrenadores [403 Forbidden, 365B, 1ms]
+  √  Codigo de estado 403
+
+└ Detalle de un entrenador
+  GET http://localhost:5058/api/entrenadores/13 [200 OK, 401B, 28ms]
+  √  Codigo de estado 200
+
+└ Actualizar entrenador (ADMIN)
+  PUT http://localhost:5058/api/entrenadores/13 [200 OK, 415B, 25ms]
+  √  Codigo de estado 200
+
+└ Mi perfil (ENTRENADOR)
+  GET http://localhost:5058/api/entrenadores/mi-perfil [200 OK, 393B, 11ms]
+  √  Codigo de estado 200
+
+└ Un SOCIO no puede listar entrenadores (403)
+  GET http://localhost:5058/api/entrenadores [403 Forbidden, 365B, 2ms]
+  √  Codigo de estado 403
+
+□ 04 - Membresias
+└ Catalogo de planes
+  GET http://localhost:5058/api/membresias [200 OK, 2.94kB, 4ms]
+  √  Codigo de estado 200
+
+└ Filtrar por rango de precio
+  GET http://localhost:5058/api/membresias?precioMinimo=100&precioMaximo=200 [200 OK, 2.76kB, 5ms]
+  √  Codigo de estado 200
+
+└ Rango de precios invertido (422)
+  GET http://localhost:5058/api/membresias?precioMinimo=200&precioMaximo=100 [422 Unprocessable Entity, 379B, 3ms]
+  √  Codigo de estado 422
+
+└ Crear plan (solo ADMIN)
+  POST http://localhost:5058/api/membresias [201 Created, 423B, 5ms]
+  √  Codigo de estado 201
+
+└ Nombre de plan duplicado (409)
+  POST http://localhost:5058/api/membresias [409 Conflict, 380B, 4ms]
+  √  Codigo de estado 409
+
+└ Duracion invalida (400)
+  POST http://localhost:5058/api/membresias [400 Bad Request, 452B, 3ms]
+  √  Codigo de estado 400
+
+└ Un SOCIO no puede crear planes (403)
+  POST http://localhost:5058/api/membresias [403 Forbidden, 363B, 1ms]
+  √  Codigo de estado 403
+
+└ Actualizar plan (ADMIN)
+  PUT http://localhost:5058/api/membresias/1013 [200 OK, 341B, 18ms]
+  √  Codigo de estado 200
+
+└ Contratar un plan para un socio (ADMIN)
+  POST http://localhost:5058/api/membresias/asignar [201 Created, 499B, 6ms]
+  √  Codigo de estado 201
+  √  La membresia queda vigente
+
+└ Contratar para un socio inexistente (404)
+  POST http://localhost:5058/api/membresias/asignar [404 Not Found, 373B, 3ms]
+  √  Codigo de estado 404
+
+└ Membresias de un socio
+  GET http://localhost:5058/api/membresias/socio/18 [200 OK, 854B, 9ms]
+  √  Codigo de estado 200
+
+└ Mis membresias (SOCIO)
+  GET http://localhost:5058/api/membresias/mis-membresias [200 OK, 2.64kB, 5ms]
+  √  Codigo de estado 200
+
+└ Pausar una contratacion (ADMIN)
+  PATCH http://localhost:5058/api/membresias/contratadas/30/estado [200 OK, 437B, 4ms]
+  √  Codigo de estado 200
+
+└ Estado fuera del CHECK (400)
+  PATCH http://localhost:5058/api/membresias/contratadas/30/estado [400 Bad Request, 481B, 3ms]
+  √  Codigo de estado 400
+
+└ Reactivar la contratacion (ADMIN)
+  PATCH http://localhost:5058/api/membresias/contratadas/30/estado [200 OK, 435B, 5ms]
+  √  Codigo de estado 200
+
+└ Repetir el estado actual (409)
+  PATCH http://localhost:5058/api/membresias/contratadas/30/estado [409 Conflict, 371B, 3ms]
+  √  Codigo de estado 409
+
+└ Membresias por vencer - PROCEDIMIENTO ALMACENADO
+  GET http://localhost:5058/api/membresias/por-vencer?dias=60 [200 OK, 4.32kB, 5ms]
+  √  Codigo de estado 200
+  √  Devuelve una lista
+
+└ Un ENTRENADOR no ve las membresias por vencer (403)
+  GET http://localhost:5058/api/membresias/por-vencer [403 Forbidden, 373B, 1ms]
+  √  Codigo de estado 403
+
+└ Dias de anticipacion fuera de rango (422)
+  GET http://localhost:5058/api/membresias/por-vencer?dias=5000 [422 Unprocessable Entity, 384B, 4ms]
+  √  Codigo de estado 422
+
+□ 05 - Asistencias
+└ Registrar entrada (ADMIN)
+  POST http://localhost:5058/api/asistencias [201 Created, 427B, 6ms]
+  √  Codigo de estado 201
+  √  La visita queda en curso
+
+└ Segunda entrada el mismo dia (409)
+  POST http://localhost:5058/api/asistencias [409 Conflict, 415B, 5ms]
+  √  Codigo de estado 409
+
+└ Entrada con fecha futura (422)
+  POST http://localhost:5058/api/asistencias [422 Unprocessable Entity, 370B, 4ms]
+  √  Codigo de estado 422
+
+└ Socio inexistente (404)
+  POST http://localhost:5058/api/asistencias [404 Not Found, 364B, 4ms]
+  √  Codigo de estado 404
+
+└ Un SOCIO no puede registrar asistencias (403)
+  POST http://localhost:5058/api/asistencias [403 Forbidden, 364B, 2ms]
+  √  Codigo de estado 403
+
+└ Salida anterior a la entrada (422)
+  PUT http://localhost:5058/api/asistencias/18/salida [422 Unprocessable Entity, 416B, 4ms]
+  √  Codigo de estado 422
+
+└ Registrar salida (ADMIN)
+  PUT http://localhost:5058/api/asistencias/18/salida [200 OK, 424B, 4ms]
+  √  Codigo de estado 200
+  √  La visita queda cerrada
+
+└ Registrar la salida dos veces (409)
+  PUT http://localhost:5058/api/asistencias/18/salida [409 Conflict, 381B, 4ms]
+  √  Codigo de estado 409
+
+└ Historial global (solo ADMIN)
+  GET http://localhost:5058/api/asistencias?page=1&pageSize=10 [200 OK, 2.65kB, 43ms]
+  √  Codigo de estado 200
+
+└ Historial filtrado por fechas
+  GET http://localhost:5058/api/asistencias?desde=2026-01-01&hasta=2026-12-31 [200 OK, 4.39kB, 39ms]
+  √  Codigo de estado 200
+
+└ Un SOCIO no ve el historial global (403)
+  GET http://localhost:5058/api/asistencias [403 Forbidden, 364B, 1ms]
+  √  Codigo de estado 403
+
+└ Mi historial (SOCIO)
+  GET http://localhost:5058/api/asistencias/mi-historial [200 OK, 512B, 3ms]
+  √  Codigo de estado 200
+
+└ Historial de un socio concreto
+  GET http://localhost:5058/api/asistencias/socio/18 [200 OK, 519B, 4ms]
+  √  Codigo de estado 200
+
+└ Mi resumen - PROCEDIMIENTO ALMACENADO (SOCIO)
+  GET http://localhost:5058/api/asistencias/mi-resumen [200 OK, 386B, 4ms]
+  √  Codigo de estado 200
+  √  Incluye los indicadores del resumen
+
+└ Resumen de un socio (ADMIN) - PROCEDIMIENTO ALMACENADO
+  GET http://localhost:5058/api/asistencias/resumen/18?desde=2026-01-01&hasta=2026-12-31 [200 OK, 387B, 3ms]
+  √  Codigo de estado 200
+
+└ Resumen con rango invertido (422)
+  GET http://localhost:5058/api/asistencias/resumen/18?desde=2026-12-31&hasta=2026-01-01 [422 Unprocessable Entity, 391B, 3ms]
+  √  Codigo de estado 422
+
+└ Resumen de un socio inexistente (422)
+  GET http://localhost:5058/api/asistencias/resumen/999999 [422 Unprocessable Entity, 366B, 5ms]
+  √  Codigo de estado 422
+
+□ 06 - Rutinas
+└ Crear rutina con ejercicios (ADMIN)
+  POST http://localhost:5058/api/rutinas [201 Created, 664B, 8ms]
+  √  Codigo de estado 201
+  √  Devuelve los ejercicios ordenados
+
+└ Ejercicio inexistente (422)
+  POST http://localhost:5058/api/rutinas [422 Unprocessable Entity, 385B, 5ms]
+  √  Codigo de estado 422
+
+└ Ejercicio repetido en la rutina (400)
+  POST http://localhost:5058/api/rutinas [400 Bad Request, 464B, 3ms]
+  √  Codigo de estado 400
+
+└ Orden repetido en la rutina (400)
+  POST http://localhost:5058/api/rutinas [400 Bad Request, 468B, 2ms]
+  √  Codigo de estado 400
+
+└ Fecha de fin anterior al inicio (400)
+  POST http://localhost:5058/api/rutinas [400 Bad Request, 461B, 3ms]
+  √  Codigo de estado 400
+
+└ Detalle de la rutina
+  GET http://localhost:5058/api/rutinas/13 [200 OK, 611B, 4ms]
+  √  Codigo de estado 200
+
+└ Agregar un ejercicio a la rutina
+  POST http://localhost:5058/api/rutinas/13/ejercicios [200 OK, 740B, 6ms]
+  √  Codigo de estado 200
+
+└ Agregar dos veces el mismo ejercicio (409)
+  POST http://localhost:5058/api/rutinas/13/ejercicios [409 Conflict, 357B, 4ms]
+  √  Codigo de estado 409
+
+└ Orden ya ocupado (409)
+  POST http://localhost:5058/api/rutinas/13/ejercicios [409 Conflict, 357B, 4ms]
+  √  Codigo de estado 409
+
+└ Quitar un ejercicio de la rutina
+  DELETE http://localhost:5058/api/rutinas/13/ejercicios/3 [200 OK, 611B, 5ms]
+  √  Codigo de estado 200
+
+└ Actualizar la cabecera de la rutina
+  PUT http://localhost:5058/api/rutinas/13 [200 OK, 619B, 15ms]
+  √  Codigo de estado 200
+
+└ Rutinas de un socio
+  GET http://localhost:5058/api/rutinas/socio/18 [200 OK, 430B, 35ms]
+  √  Codigo de estado 200
+
+└ Mi plan de entrenamiento (SOCIO)
+  GET http://localhost:5058/api/rutinas/mi-plan [200 OK, 784B, 4ms]
+  √  Codigo de estado 200
+
+└ Mis rutinas (ENTRENADOR)
+  GET http://localhost:5058/api/rutinas/mis-rutinas [200 OK, 448B, 25ms]
+  √  Codigo de estado 200
+
+└ Rutina inexistente (404)
+  GET http://localhost:5058/api/rutinas/999999 [404 Not Found, 370B, 3ms]
+  √  Codigo de estado 404
+
+□ 07 - Ejercicios
+└ Catalogo de ejercicios
+  GET http://localhost:5058/api/ejercicios [200 OK, 2.03kB, 4ms]
+  √  Codigo de estado 200
+
+└ Filtrar por grupo muscular
+  GET http://localhost:5058/api/ejercicios?grupoMuscular=Piernas [200 OK, 367B, 3ms]
+  √  Codigo de estado 200
+
+└ Crear ejercicio (solo ADMIN)
+  POST http://localhost:5058/api/ejercicios [201 Created, 349B, 4ms]
+  √  Codigo de estado 201
+
+└ Nombre de ejercicio duplicado (409)
+  POST http://localhost:5058/api/ejercicios [409 Conflict, 371B, 3ms]
+  √  Codigo de estado 409
+
+└ Un ENTRENADOR no puede crear ejercicios (403)
+  POST http://localhost:5058/api/ejercicios [403 Forbidden, 363B, 2ms]
+  √  Codigo de estado 403
+
+└ Actualizar ejercicio (ADMIN)
+  PUT http://localhost:5058/api/ejercicios/1013 [200 OK, 295B, 20ms]
+  √  Codigo de estado 200
+
+└ Detalle de un ejercicio
+  GET http://localhost:5058/api/ejercicios/1013 [200 OK, 295B, 10ms]
+  √  Codigo de estado 200
+
+└ Desactivar ejercicio (ADMIN)
+  DELETE http://localhost:5058/api/ejercicios/1013 [204 No Content, 81B, 5ms]
+  √  Codigo de estado 204
+
+□ 08 - Seguridad avanzada
+└ Dar de baja al socio de prueba (ADMIN)
+  DELETE http://localhost:5058/api/socios/18 [204 No Content, 81B, 5ms]
+  √  Codigo de estado 204
+
+└ El socio dado de baja no puede iniciar sesion (401)
+  POST http://localhost:5058/api/auth/login [401 Unauthorized, 394B, 4ms]
+  √  Codigo de estado 401
+
+└ Reactivar al socio (ADMIN)
+  PATCH http://localhost:5058/api/socios/18/reactivar [204 No Content, 81B, 8ms]
+  √  Codigo de estado 204
+
+└ Tras reactivarlo vuelve a poder entrar (200)
+  POST http://localhost:5058/api/auth/login [200 OK, 922B, 61ms]
+  √  Codigo de estado 200
+
+└ Cambiar la contraseña (SOCIO)
+  POST http://localhost:5058/api/auth/cambiar-password [204 No Content, 81B, 113ms]
+  √  Codigo de estado 204
+
+└ La contraseña anterior deja de servir (401)
+  POST http://localhost:5058/api/auth/login [401 Unauthorized, 350B, 59ms]
+  √  Codigo de estado 401
+
+└ La contraseña nueva funciona (200)
+  POST http://localhost:5058/api/auth/login [200 OK, 922B, 56ms]
+  √  Codigo de estado 200
+
+└ Cerrar todas las sesiones
+  POST http://localhost:5058/api/auth/logout-todas [200 OK, 170B, 13ms]
+  √  Codigo de estado 200
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │               107 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │               107 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │               108 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │               124 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 10.7s                                      │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 64.29kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 12ms [min: 1ms, max: 113ms, s.d.: 19ms] │
+└────────────────────────────────────────────────────────────────┘
