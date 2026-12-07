@@ -8,6 +8,7 @@
      1) dbo.RefreshTokens            -> soporte de refresco de JWT
      2) dbo.usp_MembresiasPorVencer  -> procedimiento almacenado
      3) dbo.usp_ResumenAsistenciasPorSocio -> procedimiento almacenado
+     4) dbo.SocioEntrenador          -> solo si el script original no pudo crearla
 
    Orden de ejecucion:
      1. script-bdgym.sql        (script oficial del docente)
@@ -142,6 +143,30 @@ BEGIN
     WHERE a.SocioId = @SocioId
       AND a.FechaHoraEntrada >= CAST(@FechaInicio AS DATETIME2(0))
       AND a.FechaHoraEntrada <  DATEADD(DAY, 1, CAST(@FechaFin AS DATETIME2(0)));
+END
+GO
+
+/* =========================================================
+   4) TABLA SocioEntrenador
+   ---------------------------------------------------------
+   El script original no logra crearla porque SQL Server no
+   admite multiples rutas de borrado en cascada (error 1785).
+   Se crea igual, sin ON DELETE CASCADE hacia Entrenadores.
+   ========================================================= */
+
+IF OBJECT_ID(N'dbo.SocioEntrenador', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.SocioEntrenador (
+        SocioId          INT NOT NULL,
+        EntrenadorId     INT NOT NULL,
+        FechaAsignacion  DATE NOT NULL CONSTRAINT DF_SocioEntrenador_FechaAsign DEFAULT(CONVERT(date, SYSDATETIME())),
+        Activo           BIT NOT NULL CONSTRAINT DF_SocioEntrenador_Activo DEFAULT(1),
+        PRIMARY KEY (SocioId, EntrenadorId),
+        CONSTRAINT FK_SocioEntrenador_Socio FOREIGN KEY (SocioId)
+            REFERENCES dbo.Socios(SocioId) ON DELETE CASCADE,
+        CONSTRAINT FK_SocioEntrenador_Entr FOREIGN KEY (EntrenadorId)
+            REFERENCES dbo.Entrenadores(EntrenadorId)
+    );
 END
 GO
 

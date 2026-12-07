@@ -68,11 +68,10 @@ necesidades:
 gimnasio/
 ├── database/
 │   ├── script-bdgym.sql              # Script ORIGINAL del docente (sin modificar)
-│   └── script-extension-api.sql      # Objetos añadidos: RefreshTokens + 2 procedimientos
+│   └── script-extension-api.sql      # Objetos añadidos: RefreshTokens, 2 procedimientos y SocioEntrenador
 ├── docs/
-│   ├── diagrama-entidades.md         # Diagrama ER y descripción de las relaciones
 │   ├── diagrama-entidades.png        # Diagrama ER renderizado
-│   ├── informe-tecnico.md            # Informe técnico (fuente del PDF)
+│   ├── informe-tecnico.docx          # Informe técnico en Word
 │   ├── informe-tecnico.pdf           # Informe técnico en PDF
 │   └── evidencias/                   # Salidas reales de las pruebas ejecutadas
 ├── postman/
@@ -137,6 +136,10 @@ Compruebe que se crearon las 13 tablas:
 ```bash
 sqlcmd -S localhost -E -C -d GimnasioDB -Q "SELECT name FROM sys.tables ORDER BY name;"
 ```
+
+> **Nota:** al ejecutar `script-bdgym.sql` aparece el error 1785 en `SocioEntrenador`, porque
+> SQL Server no admite múltiples rutas de borrado en cascada. El resto del script continúa, y
+> `script-extension-api.sql` crea esa tabla sin borrado en cascada hacia `Entrenadores`.
 
 ### Paso 3 — Configurar la cadena de conexión
 
